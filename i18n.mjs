@@ -12,7 +12,7 @@ const P=[
 ["新手入门","Start Here"],["工具","Tools"],["钱包助手","Wallet Helper"],["问答","FAQ"],["更新","Updates"],["社区","Community"],
 ["看懂 Mars。","Understand Mars."],["算清楚。再开始玩。","Run the numbers. Then play."],
 ["给 Project Mars 新玩家和活跃玩家的中文上手中心：官方机制快照、自己的回本计算、Rig / Ore / 升级工具、FAQ 和更新解读。默认不展示任何人的实时仓位。","A player-built hub for Project Mars: first-party mechanics snapshots, breakeven math, Rig / Ore / upgrade tools, FAQ, and update analysis. No live private positions by default."],
-["5–10 分钟入门","Start in 5–10 minutes"],["打开玩家工具","Open player tools"],["官方入口","Official site"],
+["5–10 分钟入门","Start in 5–10 minutes"],["打开玩家工具","Open player tools"],["试算一笔回本","Try a break-even example"],["用样例试算","Try a sample"],["演示输入 · 合成金额","Example inputs · simulated amounts"],["合成样例","Simulated example"],["部分读到","Partially available"],["地址格式不正确。请输入 0x 开头、后跟 40 位十六进制字符的地址。","Enter an address starting with 0x followed by 40 hexadecimal characters."],["官方入口","Official site"],
 ["你现在是哪种情况？","Where are you starting?"],["第一次来","New player"],["已经在玩","Active player"],["碰到问题","Need an answer"],
 ["我还没搞懂怎么玩","I need to understand the game"],["先花 5–10 分钟看懂 Driller / Plot Owner、Rig、DRILL、Ore 和一轮完整流程。","Spend 5–10 minutes on Driller vs Plot Owner, Rigs, DRILL, Ore, and one full cycle."],["从 Start Here 开始 →","Start here →"],
 ["我想算自己的账","I want to run my own numbers"],["回本、Rig、Ore 买 vs 挖、升级、Epoch 五个工具直接用自己的数据计算。","Use your own inputs for breakeven, Rig economics, buy-vs-mine Ore, upgrades, and Epoch scenarios."],["打开 Tools →","Open tools →"],

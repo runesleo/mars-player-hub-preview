@@ -80,23 +80,33 @@ function grid(items){
 }
 function unitValue(n,unit){return fmt(n)+" "+esc(unit);}
 
-document.querySelector("#pnl-form").addEventListener("submit",e=>{
+const pnlForm=document.querySelector("#pnl-form");
+let pnlSample=false;
+pnlForm.addEventListener("input",()=>{pnlSample=false;});
+document.querySelector("#pnl-sample").addEventListener("click",()=>{
+  const sample={unit:"USD",invested:"100",realized:"60",liquid:"25",illiquid:"0"};
+  for(const [field,value] of Object.entries(sample))pnlForm.elements[field].value=value;
+  pnlSample=true;
+  pnlForm.requestSubmit();
+});
+pnlForm.addEventListener("submit",e=>{
   e.preventDefault();
   const d=Object.fromEntries(new FormData(e.currentTarget));
   const unit=d.unit||"USD";
   const o=document.querySelector("#pnl-result");
   try{
     const x=calcPnl(d);
-    o.innerHTML=grid([
+    o.innerHTML=(pnlSample?'<p class="sample-note">演示输入 · 合成金额</p>':'')+grid([
       ["保守 NAV",unitValue(x.nav,unit)],
       ["净 P&L",(x.pnl>=0?"+":"")+unitValue(x.pnl,unit)],
       ["已实现回收率",pct(x.realizedRecoveryPct)],
       ["总回收率",pct(x.totalRecoveryPct)],
       ["距离回本",unitValue(x.gapToBreakeven,unit)]
     ])+'<p class="assumption">所有金额都按 '+esc(unit)+' 计算。非流动资产能否按你填的估值兑现，仍是你的假设。</p>';
-    window.mphTrack?.("tool_calculated",{tool:"pnl"});
+    if(!pnlSample)window.mphTrack?.("tool_calculated",{tool:"pnl"});
+    o.focus();
     enableCopy("pnl",[
-      "Project Mars 回本计算（"+unit+"）",
+      (pnlSample?"合成样例 · ":"")+"Project Mars 回本计算（"+unit+"）",
       "保守 NAV: "+fmt(x.nav)+" "+unit,
       "净 P&L: "+(x.pnl>=0?"+":"")+fmt(x.pnl)+" "+unit,
       "已实现回收率: "+pct(x.realizedRecoveryPct),

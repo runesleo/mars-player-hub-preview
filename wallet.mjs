@@ -17,7 +17,7 @@ const copyBtn=document.querySelector("#wallet-copy");
 let snapshot=null;
 
 function setStatus(kind,text){
-  status.innerHTML='<span class="badge '+(kind==="ok"?"good":kind==="error"?"warn":"")+'">'+esc(kind==="ok"?"已读取":kind==="error"?"查询失败":"查询中")+'</span><span>'+esc(text)+'</span>';
+  status.innerHTML='<span class="badge '+(kind==="ok"?"good":kind==="error"||kind==="partial"?"warn":"")+'">'+esc(kind==="ok"?"已读取":kind==="partial"?"部分读到":kind==="error"?"查询失败":"查询中")+'</span><span>'+esc(text)+'</span>';
 }
 function render(s){
   document.querySelector("#wallet-native").textContent=s.nativeFormatted==null?"不可读":s.nativeFormatted+" ETH";
@@ -28,13 +28,16 @@ function render(s){
     return '<tr><td>'+esc(label)+'</td><td>'+(balance==null?'不可读':fmt(balance,0))+'</td></tr>';
   }).join("");
   section.hidden=false;
-  setStatus("ok",shortAddress(s.address)+" · "+dateText(s.capturedAt)+" · 公共 RPC"+(s.errors.length?" · "+s.errors.length+" 项未读到":""));
+  setStatus(s.errors.length?"partial":"ok",shortAddress(s.address)+" · "+dateText(s.capturedAt)+" · 公共 RPC"+(s.errors.length?" · "+s.errors.length+" 项未读到":""));
 }
 form.addEventListener("submit",async e=>{
   e.preventDefault();
+  if(readBtn.disabled)return;
+  snapshot=null;
+  section.hidden=true;
   const address=addressInput.value.trim();
   if(!isEvmAddress(address)){
-    setStatus("error","地址格式不正确。请输入 0x 开头的 40 字节 EVM 地址。");
+    setStatus("error","地址格式不正确。请输入 0x 开头、后跟 40 位十六进制字符的地址。");
     return;
   }
   readBtn.disabled=true;

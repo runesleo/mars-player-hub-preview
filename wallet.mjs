@@ -2,10 +2,8 @@ import {t} from "./i18n.mjs";
 import {loadJSON,fmt,dateText,esc} from "./common.mjs";
 import {readWallet,isEvmAddress,shortAddress} from "./wallet-reader.mjs";
 
-const [cfg,mechanics]=await Promise.all([
-  loadJSON("./data/wallet-config.json"),
-  loadJSON("./data/mechanics.json")
-]);
+let walletSources;
+let oreLabels=[];
 const form=document.querySelector("#wallet-form");
 const addressInput=document.querySelector("#wallet-address");
 const status=document.querySelector("#wallet-status");
@@ -24,7 +22,7 @@ function render(s){
   document.querySelector("#wallet-drill").textContent=s.drillFormatted==null?"不可读":s.drillFormatted+" DRILL";
   document.querySelector("#wallet-plots").textContent=s.plotCount==null?"不可读":String(s.plotCount);
   oreBody.innerHTML=Object.entries(s.ores).map(([id,balance])=>{
-    const label=(mechanics.oreLabels||[])[Number(id)]||("Ore "+id);
+    const label=oreLabels[Number(id)]||("Ore "+id);
     return '<tr><td>'+esc(label)+'</td><td>'+(balance==null?'不可读':fmt(balance,0))+'</td></tr>';
   }).join("");
   section.hidden=false;
@@ -43,6 +41,12 @@ form.addEventListener("submit",async e=>{
   readBtn.disabled=true;
   setStatus("loading","正在读取公开链上余额…");
   try{
+    walletSources ??= await Promise.all([
+      loadJSON("./data/wallet-config.json"),
+      loadJSON("./data/mechanics.json")
+    ]);
+    const [cfg,mechanics]=walletSources;
+    oreLabels=mechanics.oreLabels??[];
     snapshot=await readWallet(address,cfg);
     render(snapshot);
     window.mphTrack?.("tool_calculated",{tool:"wallet"});
@@ -69,7 +73,7 @@ prefillBtn.addEventListener("click",()=>{
 });
 copyBtn.addEventListener("click",async()=>{
   if(!snapshot)return;
-  const nonzero=Object.entries(snapshot.ores).filter(([,n])=>n!=null&&Number(n)>0).map(([id,n])=>((mechanics.oreLabels||[])[Number(id)]||("Ore "+id))+": "+n);
+  const nonzero=Object.entries(snapshot.ores).filter(([,n])=>n!=null&&Number(n)>0).map(([id,n])=>(oreLabels[Number(id)]||("Ore "+id))+": "+n);
   const text=[
     "Project Mars 钱包只读快照",
     "地址: "+shortAddress(snapshot.address),
@@ -85,3 +89,4 @@ copyBtn.addEventListener("click",async()=>{
     setTimeout(()=>copyBtn.textContent="复制库存摘要",1400);
   }catch(e){copyBtn.textContent="复制失败";}
 });
+readBtn.disabled=false;

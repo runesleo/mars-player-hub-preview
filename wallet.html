@@ -7,7 +7,7 @@
   <h2 class="section-title">读取钱包公开数据</h2>
   <form id="wallet-form" class="wallet-form">
     <label>Robinhood Chain 钱包地址<input id="wallet-address" name="address" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="0x…" required></label>
-    <button id="wallet-read" class="btn primary" type="submit">只读查询</button>
+    <button id="wallet-read" class="btn primary" type="submit" disabled>只读查询</button>
   </form>
   <div class="callout wallet-privacy"><strong>隐私说明：</strong>地址不会发送给 Leo / Mars Player Hub 后端，也不会进入 analytics。为了读取公开链上余额，浏览器会把查询直接发送到公共 Robinhood Chain RPC；RPC 服务因此会看到被查询的地址。</div>
   <div id="wallet-status" class="sourcebar" role="status"><span class="badge">未查询</span><span>无需连接钱包</span></div>
@@ -36,4 +36,4 @@
 
 <section class="section"><div class="callout"><strong>当前自动读取范围：</strong>Gas / DRILL / Ore / Plot 数量。Plot ID、Plot Level、当前 Rig、Epoch 自己的名次仍不自动读取；Project Mars 一手 API 不允许独立站跨域直连，我们不绕过它。</div></section>
 <footer class="footer">Read-only RPC · No wallet connection · No signature · No transaction</footer>
-</main><script type="module" src="./wallet.mjs"></script><script type="module" src="./analytics.mjs"></script></body></html>
+</main><script type="module" src="./wallet.mjs?v=20261204-wallet"></script><script type="module" src="./analytics.mjs"></script></body></html>

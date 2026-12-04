@@ -2,6 +2,73 @@ import {t} from "./i18n.mjs";
 import {loadJSON,fmt,pct,dateText,esc} from "./common.mjs";
 import {calcPnl,calcRigEconomics,calcOreVsMine,calcUpgrade,upgradeRequirements,calcEpochScenario} from "./calcs.mjs";
 
+const shareText={};
+function wireCopy(key){
+  const b=document.querySelector("#"+key+"-copy");
+  if(!b)return;
+  b.addEventListener("click",async()=>{
+    if(!shareText[key])return;
+    try{
+      await navigator.clipboard.writeText(t(shareText[key]));
+      b.textContent="已复制";
+      setTimeout(()=>b.textContent=key==="epoch"?"复制分享摘要":"复制结果摘要",1400);
+    }catch(e){b.textContent="复制失败";}
+  });
+}
+["pnl","rig","ore","upgrade","epoch"].forEach(wireCopy);
+function enableCopy(key,lines){
+  shareText[key]=Array.isArray(lines)?lines.join("\n"):String(lines);
+  const b=document.querySelector("#"+key+"-copy");
+  if(b)b.disabled=false;
+}
+function grid(items){
+  return '<div class="result-grid">'+items.map(x=>
+    '<div class="result-item"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></div>'
+  ).join("")+'</div>';
+}
+function unitValue(n,unit){return fmt(n)+" "+esc(unit);}
+
+const pnlForm=document.querySelector("#pnl-form");
+let pnlSample=false;
+pnlForm.addEventListener("input",()=>{pnlSample=false;});
+const pnlSampleButton=document.querySelector("#pnl-sample");
+pnlSampleButton.addEventListener("click",()=>{
+  const sample={unit:"USD",invested:"100",realized:"60",liquid:"25",illiquid:"0"};
+  for(const [field,value] of Object.entries(sample))pnlForm.elements[field].value=value;
+  pnlSample=true;
+  pnlForm.requestSubmit();
+});
+pnlForm.addEventListener("submit",e=>{
+  e.preventDefault();
+  const d=Object.fromEntries(new FormData(e.currentTarget));
+  const unit=d.unit||"USD";
+  const o=document.querySelector("#pnl-result");
+  try{
+    const x=calcPnl(d);
+    o.innerHTML=(pnlSample?'<p class="sample-note">演示输入 · 合成金额</p>':'')+grid([
+      ["保守 NAV",unitValue(x.nav,unit)],
+      ["净 P&L",(x.pnl>=0?"+":"")+unitValue(x.pnl,unit)],
+      ["已实现回收率",pct(x.realizedRecoveryPct)],
+      ["总回收率",pct(x.totalRecoveryPct)],
+      ["距离回本",unitValue(x.gapToBreakeven,unit)]
+    ])+'<p class="assumption">所有金额都按 '+esc(unit)+' 计算。非流动资产能否按你填的估值兑现，仍是你的假设。</p>';
+    if(!pnlSample)window.mphTrack?.("tool_calculated",{tool:"pnl"});
+    o.focus();
+    enableCopy("pnl",[
+      (pnlSample?"合成样例 · ":"")+"Project Mars 回本计算（"+unit+"）",
+      "保守 NAV: "+fmt(x.nav)+" "+unit,
+      "净 P&L: "+(x.pnl>=0?"+":"")+fmt(x.pnl)+" "+unit,
+      "已实现回收率: "+pct(x.realizedRecoveryPct),
+      "总回收率: "+pct(x.totalRecoveryPct),
+      "距离保守回本: "+fmt(x.gapToBreakeven)+" "+unit,
+      "Mars Player Hub"
+    ]);
+  }catch(err){
+    o.textContent="请输入大于 0 的累计投入，并确保所有金额使用同一种单位。";
+  }
+});
+pnlSampleButton.disabled=false;
+
 const [m,epoch]=await Promise.all([
   loadJSON("./data/mechanics.json"),
   loadJSON("./data/epoch.json")
@@ -53,71 +120,6 @@ const oreTier=oreForm.querySelector('[name="tier"]');
 function syncOreTier(){oreTier.value=String(lowestTierForOres([Number(oreTarget.value)]));}
 oreTarget.addEventListener("change",syncOreTier);
 syncOreTier();
-
-const shareText={};
-function wireCopy(key){
-  const b=document.querySelector("#"+key+"-copy");
-  if(!b)return;
-  b.addEventListener("click",async()=>{
-    if(!shareText[key])return;
-    try{
-      await navigator.clipboard.writeText(t(shareText[key]));
-      b.textContent="已复制";
-      setTimeout(()=>b.textContent=key==="epoch"?"复制分享摘要":"复制结果摘要",1400);
-    }catch(e){b.textContent="复制失败";}
-  });
-}
-["pnl","rig","ore","upgrade","epoch"].forEach(wireCopy);
-function enableCopy(key,lines){
-  shareText[key]=Array.isArray(lines)?lines.join("\n"):String(lines);
-  const b=document.querySelector("#"+key+"-copy");
-  if(b)b.disabled=false;
-}
-function grid(items){
-  return '<div class="result-grid">'+items.map(x=>
-    '<div class="result-item"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></div>'
-  ).join("")+'</div>';
-}
-function unitValue(n,unit){return fmt(n)+" "+esc(unit);}
-
-const pnlForm=document.querySelector("#pnl-form");
-let pnlSample=false;
-pnlForm.addEventListener("input",()=>{pnlSample=false;});
-document.querySelector("#pnl-sample").addEventListener("click",()=>{
-  const sample={unit:"USD",invested:"100",realized:"60",liquid:"25",illiquid:"0"};
-  for(const [field,value] of Object.entries(sample))pnlForm.elements[field].value=value;
-  pnlSample=true;
-  pnlForm.requestSubmit();
-});
-pnlForm.addEventListener("submit",e=>{
-  e.preventDefault();
-  const d=Object.fromEntries(new FormData(e.currentTarget));
-  const unit=d.unit||"USD";
-  const o=document.querySelector("#pnl-result");
-  try{
-    const x=calcPnl(d);
-    o.innerHTML=(pnlSample?'<p class="sample-note">演示输入 · 合成金额</p>':'')+grid([
-      ["保守 NAV",unitValue(x.nav,unit)],
-      ["净 P&L",(x.pnl>=0?"+":"")+unitValue(x.pnl,unit)],
-      ["已实现回收率",pct(x.realizedRecoveryPct)],
-      ["总回收率",pct(x.totalRecoveryPct)],
-      ["距离回本",unitValue(x.gapToBreakeven,unit)]
-    ])+'<p class="assumption">所有金额都按 '+esc(unit)+' 计算。非流动资产能否按你填的估值兑现，仍是你的假设。</p>';
-    if(!pnlSample)window.mphTrack?.("tool_calculated",{tool:"pnl"});
-    o.focus();
-    enableCopy("pnl",[
-      (pnlSample?"合成样例 · ":"")+"Project Mars 回本计算（"+unit+"）",
-      "保守 NAV: "+fmt(x.nav)+" "+unit,
-      "净 P&L: "+(x.pnl>=0?"+":"")+fmt(x.pnl)+" "+unit,
-      "已实现回收率: "+pct(x.realizedRecoveryPct),
-      "总回收率: "+pct(x.totalRecoveryPct),
-      "距离保守回本: "+fmt(x.gapToBreakeven)+" "+unit,
-      "Mars Player Hub"
-    ]);
-  }catch(err){
-    o.textContent="请输入大于 0 的累计投入，并确保所有金额使用同一种单位。";
-  }
-});
 
 document.querySelector("#rig-form").addEventListener("submit",e=>{
   e.preventDefault();

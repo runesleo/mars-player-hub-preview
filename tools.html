@@ -14,7 +14,7 @@
   <label>已回收 / 已卖出<input name="realized" type="number" step="0.01" min="0" value="0"></label>
   <label>当前流动资产价值<input name="liquid" type="number" step="0.01" min="0" value="0"></label>
   <label>非流动资产保守估值<input name="illiquid" type="number" step="0.01" min="0" value="0"></label>
-  <div class="actions"><button class="btn primary" type="submit">计算回本</button><button class="btn" id="pnl-sample" type="button">用样例试算</button></div>
+  <div class="actions"><button class="btn primary" type="submit">计算回本</button><button class="btn" id="pnl-sample" type="button" disabled>用样例试算</button></div>
 </form>
 <p class="helper">例：如果选择 USD，四个金额都用 USD；不要把 DRILL 数量和美元价值混在一起。</p>
 <div id="pnl-result" class="result muted" role="status" tabindex="-1">输入累计投入后即可计算。</div><div class="actions"><button id="pnl-copy" data-track="copy_pnl" class="btn" disabled>复制结果摘要</button></div></section>
@@ -67,4 +67,4 @@
 </div>
 
 <section class="section"><div class="callout"><strong>计算器不是收益承诺。</strong> 官方概率和 Plot 参数来自当前公开配置；市场 Ask、Gas、估值等由你输入。游戏更新后参数可能变化。</div></section>
-<footer class="footer">All calculations are local in your browser. No wallet signature.</footer></main><script type="module" src="./tools.mjs"></script><script type="module" src="./analytics.mjs"></script></body></html>
+<footer class="footer">All calculations are local in your browser. No wallet signature.</footer></main><script type="module" src="./tools.mjs?v=20261204-pnl"></script><script type="module" src="./analytics.mjs"></script></body></html>
